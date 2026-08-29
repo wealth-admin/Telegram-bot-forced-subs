@@ -30,4 +30,4 @@ For frontend-only hot reload, run the API on port 5000 and `pnpm dev:frontend` i
 - **Start command:** `pnpm start`
 - **Environment variables:** `DATABASE_URL`, `TELEGRAM_BOT_TOKEN`, and a strong `ADMIN_PASSWORD`
 
-Use a persistent Render Postgres database. `TELEGRAM_BOT_TOKEN` is a secret and should only be added in Render's environment settings.
+Use a persistent Render Postgres database. `TELEGRAM_BOT_TOKEN` is a secret and should only be added in Render's environment settings.# Telegram-bot-forced-subs
