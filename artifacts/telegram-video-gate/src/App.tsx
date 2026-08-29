@@ -90,7 +90,6 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
             <input type="text" name="username" autoComplete="username" className="sr-only" tabIndex={-1} aria-hidden="true" />
             <label>Admin password<input autoFocus autoComplete="current-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" /></label>
             <button type="submit" disabled={busy || !password}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />} {busy ? 'Checking…' : 'Open dashboard'}</button>
-            <p className="auth-hint">প্রথমবার Secrets-এ সেট করা admin password ব্যবহার করুন · নিরাপত্তার জন্য ঢুকেই password বদলে নিন</p>
           </form>
         ) : (
           <form onSubmit={resetPassword} className="auth-form">
