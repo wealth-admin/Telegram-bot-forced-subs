@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: bot
+    description: Telegram bot configuration and health
+  - name: videos
+    description: Gated video links
 paths:
   /healthz:
     get:
@@ -24,6 +28,122 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /bot/status:
+    get:
+      operationId: getBotStatus
+      tags: [bot]
+      summary: Get Telegram bot status
+      responses:
+        "200":
+          description: Current bot and configuration status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [bot]
+      summary: Get saved channel settings
+      responses:
+        "200":
+          description: Saved settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [bot]
+      summary: Save channel settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+        "400":
+          description: Invalid settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /bot/check-channel:
+    post:
+      operationId: checkChannel
+      tags: [bot]
+      summary: Check whether the bot can access both channels
+      responses:
+        "200":
+          description: Channel access check
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelCheck"
+  /videos:
+    get:
+      operationId: getVideos
+      tags: [videos]
+      summary: List generated gated video links
+      responses:
+        "200":
+          description: Gated video links
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VideoLink"
+    post:
+      operationId: createVideo
+      tags: [videos]
+      summary: Create a deep link for a source channel video
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoInput"
+      responses:
+        "201":
+          description: Created gated video link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoLink"
+        "400":
+          description: Invalid video details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /videos/{id}:
+    delete:
+      operationId: deleteVideo
+      tags: [videos]
+      summary: Delete a generated video link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+             type: number
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Video link not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +153,116 @@ components:
           type: string
       required:
         - status
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    Settings:
+      type: object
+      properties:
+        id:
+          type: number
+        gateChannel:
+          type: ["string", "null"]
+        gateJoinLink:
+          type: ["string", "null"]
+        gatePromptText:
+          type: ["string", "null"]
+        sourceChannel:
+          type: ["string", "null"]
+        sourceChannelLink:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+          format: date-time
+        required: [id, gateChannel, gateJoinLink, gatePromptText, sourceChannel, sourceChannelLink, updatedAt]
+    SettingsInput:
+      type: object
+      properties:
+        gateChannel:
+          type: string
+          minLength: 1
+        gateJoinLink:
+          type: string
+          minLength: 1
+        gatePromptText:
+          type: string
+          maxLength: 500
+        sourceChannel:
+          type: string
+          minLength: 1
+        sourceChannelLink:
+          type: string
+          minLength: 1
+      required: [gateChannel, gateJoinLink, sourceChannel, sourceChannelLink]
+    BotStatus:
+      type: object
+      properties:
+        configured:
+          type: boolean
+        botUsername:
+          type: ["string", "null"]
+        gateChannel:
+          type: ["string", "null"]
+        sourceChannel:
+          type: ["string", "null"]
+        polling:
+          type: boolean
+        videoCount:
+          type: number
+        unlockedCount:
+          type: number
+      required: [configured, botUsername, gateChannel, sourceChannel, polling, videoCount, unlockedCount]
+    ChannelCheck:
+      type: object
+      properties:
+        success:
+          type: boolean
+        botUsername:
+          type: ["string", "null"]
+        gateChannel:
+          type: ["string", "null"]
+        sourceChannel:
+          type: ["string", "null"]
+        gateAccess:
+          type: boolean
+        sourceAccess:
+          type: boolean
+        message:
+          type: string
+      required: [success, botUsername, gateChannel, sourceChannel, gateAccess, sourceAccess, message]
+    VideoLink:
+      type: object
+      properties:
+        id:
+          type: number
+        title:
+          type: string
+        sourceMessageId:
+          type: number
+        sourceChannel:
+          type: string
+        slug:
+          type: string
+        botLink:
+          type: string
+        unlocks:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, sourceMessageId, sourceChannel, slug, botLink, unlocks, createdAt]
+    VideoInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        sourceMessageId:
+          type: number
+          minimum: 1
+      required: [title, sourceMessageId]
 

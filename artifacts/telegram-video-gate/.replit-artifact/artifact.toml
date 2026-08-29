@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Gateflow Telegram Video Gate"
+description = "A self-hosted Telegram video unlock dashboard for configuring gated channels, generating deep links, and delivering source videos after membership verification."
+version = "1.0.0"
+id = "artifacts/telegram-video-gate"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23420
+
+[services.development]
+run = "pnpm --filter @workspace/telegram-video-gate run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/telegram-video-gate", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/telegram-video-gate/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23420"
+BASE_PATH = "/"
