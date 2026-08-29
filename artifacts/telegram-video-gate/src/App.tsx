@@ -45,7 +45,7 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
       await authRequest('login', { password });
       onAuthenticated();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Password ঠিক নয়');
+      setError(err instanceof Error ? err.message : 'Password is incorrect.');
     } finally {
       setBusy(false);
     }
@@ -54,7 +54,7 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
   const resetPassword = async (event: FormEvent) => {
     event.preventDefault();
     if (newPassword !== confirmPassword) {
-      setError('New password দুবার একই হতে হবে');
+      setError('New password entries must match.');
       return;
     }
     setBusy(true);
@@ -62,13 +62,13 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
     setMessage('');
     try {
       await authRequest('forgot-password', { oldPassword, newPassword });
-      setMessage('Password update হয়েছে। এখন নতুন password দিয়ে dashboard খুলুন।');
+      setMessage('Password updated. Use your new password to open the dashboard.');
       setOldPassword('');
       setNewPassword('');
       setConfirmPassword('');
       setShowReset(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Password update করা যায়নি');
+      setError(err instanceof Error ? err.message : 'Password could not be updated.');
     } finally {
       setBusy(false);
     }
@@ -82,7 +82,7 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
         <div className="auth-brand"><span className="auth-brand-mark"><LockKeyhole className="h-5 w-5" /></span><span>Gateflow</span><span className="auth-brand-dot" /></div>
         <div className="auth-kicker"><ShieldCheck className="h-3.5 w-3.5" /> PRIVATE CONTROL ROOM</div>
         <h1>{showReset ? 'Set a new password.' : 'Your gate, under control.'}</h1>
-        <p className="auth-copy">{showReset ? 'পুরনো admin password দিয়ে নতুন password সেট করুন। কোনো email recovery নেই—এটাই আপনার নিরাপদ reset flow।' : 'Telegram video unlock dashboard খুলতে admin password দিন।'}</p>
+        <p className="auth-copy">{showReset ? 'Enter your current admin password to set a new one. There is no email recovery; use this secure reset flow.' : 'Enter the admin password to open the Telegram video unlock dashboard.'}</p>
         {error && <div className="auth-alert">{error}</div>}
         {message && <div className="auth-success">{message}</div>}
         {!showReset ? (

@@ -20,11 +20,11 @@ router.get("/auth/session", (req, res) => {
 router.post("/auth/login", async (req, res): Promise<void> => {
   const password = typeof req.body?.password === "string" ? req.body.password : "";
   if (!password) {
-    res.status(400).json({ error: "Password দিন" });
+    res.status(400).json({ error: "Password is required." });
     return;
   }
   if (!(await authenticate(password, res, req))) {
-    res.status(401).json({ error: "Password ঠিক নয়" });
+    res.status(401).json({ error: "Password is incorrect." });
     return;
   }
   res.json({ authenticated: true });
@@ -39,15 +39,15 @@ async function updatePassword(req: Parameters<typeof requireAdmin>[0], res: Para
   const oldPassword = typeof req.body?.oldPassword === "string" ? req.body.oldPassword : "";
   const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
   if (newPassword.length < 8) {
-    res.status(400).json({ error: "New password কমপক্ষে ৮ অক্ষরের হতে হবে" });
+    res.status(400).json({ error: "New password must be at least 8 characters." });
     return;
   }
   if (oldPassword === newPassword) {
-    res.status(400).json({ error: "New password পুরনোটির থেকে আলাদা দিন" });
+    res.status(400).json({ error: "New password must be different from the old password." });
     return;
   }
   if (!(await changePassword(oldPassword, newPassword, res, req))) {
-    res.status(401).json({ error: "Old password ঠিক নয়" });
+    res.status(401).json({ error: "Old password is incorrect." });
     return;
   }
   res.json({ updated: true });

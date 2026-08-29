@@ -66,14 +66,14 @@ type Notice = {
 const emptySettings: SettingsInput = {
   gateChannel: '',
   gateJoinLink: '',
-  gatePromptText: 'Unlock করতে হলে আগে required channel-এ join করুন',
+  gatePromptText: 'Join the required channel to unlock this video',
   sourceChannel: '',
   sourceChannelLink: '',
 };
 
 function formatDate(value?: string) {
-  if (!value) return 'এখনও সংরক্ষণ করা হয়নি';
-  return new Intl.DateTimeFormat('bn-BD', {
+  if (!value) return 'Not saved yet';
+  return new Intl.DateTimeFormat('en-US', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -113,12 +113,12 @@ function QueryError({ label, onRetry }: { label: string; onRetry: () => void }) 
       <div className="flex items-start gap-3">
         <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--destructive))]" />
         <div>
-          <p className="font-semibold text-[hsl(var(--foreground))]">ডেটা লোড করা যায়নি</p>
+          <p className="font-semibold text-[hsl(var(--foreground))]">Could not load data</p>
           <p className="mt-0.5 text-[hsl(var(--muted-foreground))]">{label}</p>
         </div>
       </div>
       <Button type="button" variant="outline" size="sm" className="shrink-0 border-[hsl(var(--destructive)/.3)]" onClick={onRetry} data-testid="button-retry-query">
-        <RefreshCw className="mr-2 h-3.5 w-3.5" /> আবার চেষ্টা
+        <RefreshCw className="mr-2 h-3.5 w-3.5" /> Try again
       </Button>
     </div>
   );
@@ -143,7 +143,7 @@ function SettingField({
     <FormField
       control={control}
       name={name}
-      rules={{ required: 'এই ঘরটি পূরণ করুন' }}
+      rules={{ required: 'This field is required.' }}
       render={({ field }) => (
         <FormItem>
           <FormLabel className="flex items-center gap-2 text-[0.72rem] font-bold uppercase tracking-[0.13em] text-[hsl(var(--muted-foreground))]">
@@ -203,9 +203,9 @@ function SetupCard({
         });
         queryClient.invalidateQueries({ queryKey: getGetSettingsQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetBotStatusQueryKey() });
-        onSaved({ kind: 'success', text: 'Channel setup সংরক্ষণ হয়েছে' });
+        onSaved({ kind: 'success', text: 'Channel setup saved.' });
       },
-      onError: () => onSaved({ kind: 'error', text: 'সংরক্ষণ করা যায়নি। Channel তথ্য আবার দেখুন।' }),
+      onError: () => onSaved({ kind: 'error', text: 'Could not save. Please check the channel details and try again.' }),
     });
   };
 
@@ -217,8 +217,8 @@ function SetupCard({
             <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[hsl(var(--primary)/.1)] text-[hsl(var(--primary))]"><Settings2 className="h-3.5 w-3.5" /></span>
             <span className="text-[0.68rem] font-extrabold uppercase tracking-[0.18em] text-[hsl(var(--primary))]">Channel setup</span>
           </div>
-          <h2 className="font-sans text-xl font-extrabold tracking-[-.03em] text-[hsl(var(--foreground))] sm:text-2xl">দুইটি channel, একবারই setup</h2>
-          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">Gate channel-এ audience যাচাই হবে, আর source channel থেকে video আসবে।</p>
+          <h2 className="font-sans text-xl font-extrabold tracking-[-.03em] text-[hsl(var(--foreground))] sm:text-2xl">Two channels, one setup</h2>
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">The gate channel verifies access, while the source channel provides the video.</p>
         </div>
         <div className="hidden rounded-full border border-[hsl(var(--border))] px-2.5 py-1 text-[0.65rem] font-bold text-[hsl(var(--muted-foreground))] sm:block">STEP 01 / 02</div>
       </div>
@@ -231,17 +231,17 @@ function SetupCard({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
-              <SettingField control={form.control} name="gateChannel" label="Gate channel" placeholder="@amar_gate_channel" description="Members এখানেই join করে unlock করবে।" icon={<LockKeyhole className="h-3.5 w-3.5" />} />
-              <SettingField control={form.control} name="gateJoinLink" label="Gate join link" placeholder="https://t.me/+..." description="Public বা private invite link দিন।" icon={<Link2 className="h-3.5 w-3.5" />} />
-              <FormField control={form.control} name="gatePromptText" render={({ field }) => <FormItem className="sm:col-span-2"><FormLabel className="flex items-center gap-2 text-[0.72rem] font-bold uppercase tracking-[0.13em] text-[hsl(var(--muted-foreground))]"><span className="text-[hsl(var(--primary))]"><MessageSquareText className="h-3.5 w-3.5" /></span>Unlock prompt text</FormLabel><FormControl><Input {...field} value={field.value ?? ''} placeholder="Unlock করতে হলে আগে required channel-এ join করুন" className="h-11 rounded-xl border-[hsl(var(--border))] bg-[hsl(var(--background)/.52)] px-3.5 text-sm shadow-none transition-all placeholder:text-[hsl(var(--muted-foreground)/.72)] focus:border-[hsl(var(--primary)/.62)] focus:bg-[hsl(var(--card))] focus:ring-4 focus:ring-[hsl(var(--primary)/.1)]" data-testid="input-gate-prompt-text" /></FormControl><FormDescription className="text-[0.72rem] leading-relaxed text-[hsl(var(--muted-foreground))]">Bot-এর unlock message-এর প্রথম লাইন। খালি রাখলে এই লাইনটি আর পাঠানো হবে না।</FormDescription><FormMessage /></FormItem>} />
-              <SettingField control={form.control} name="sourceChannel" label="Source channel" placeholder="@amar_video_channel" description="যেখানে original video post করা আছে।" icon={<Film className="h-3.5 w-3.5" />} />
-              <SettingField control={form.control} name="sourceChannelLink" label="Source channel link" placeholder="https://t.me/..." description="Bot-কে এই channel-এ admin access দিন।" icon={<Send className="h-3.5 w-3.5" />} />
+              <SettingField control={form.control} name="gateChannel" label="Gate channel" placeholder="@your_gate_channel" description="Members join this channel to unlock videos." icon={<LockKeyhole className="h-3.5 w-3.5" />} />
+              <SettingField control={form.control} name="gateJoinLink" label="Gate join link" placeholder="https://t.me/+..." description="Enter a public or private invite link." icon={<Link2 className="h-3.5 w-3.5" />} />
+              <FormField control={form.control} name="gatePromptText" render={({ field }) => <FormItem className="sm:col-span-2"><FormLabel className="flex items-center gap-2 text-[0.72rem] font-bold uppercase tracking-[0.13em] text-[hsl(var(--muted-foreground))]"><span className="text-[hsl(var(--primary))]"><MessageSquareText className="h-3.5 w-3.5" /></span>Unlock prompt text</FormLabel><FormControl><Input {...field} value={field.value ?? ''} placeholder="Join the required channel to unlock this video" className="h-11 rounded-xl border-[hsl(var(--border))] bg-[hsl(var(--background)/.52)] px-3.5 text-sm shadow-none transition-all placeholder:text-[hsl(var(--muted-foreground)/.72)] focus:border-[hsl(var(--primary)/.62)] focus:bg-[hsl(var(--card))] focus:ring-4 focus:ring-[hsl(var(--primary)/.1)]" data-testid="input-gate-prompt-text" /></FormControl><FormDescription className="text-[0.72rem] leading-relaxed text-[hsl(var(--muted-foreground))]">The first line of the bot's unlock message. Leave blank to omit it.</FormDescription><FormMessage /></FormItem>} />
+              <SettingField control={form.control} name="sourceChannel" label="Source channel" placeholder="@your_video_channel" description="The channel where the original video is posted." icon={<Film className="h-3.5 w-3.5" />} />
+              <SettingField control={form.control} name="sourceChannelLink" label="Source channel link" placeholder="https://t.me/..." description="Give the bot admin access to this channel." icon={<Send className="h-3.5 w-3.5" />} />
             </div>
             <div className="flex flex-col gap-3 border-t border-[hsl(var(--border)/.75)] pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-[hsl(var(--muted-foreground))]">শেষ update: <span className="font-semibold text-[hsl(var(--foreground)/.72)]">{formatDate(settings?.updatedAt)}</span></p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))]">Last updated: <span className="font-semibold text-[hsl(var(--foreground)/.72)]">{formatDate(settings?.updatedAt)}</span></p>
               <Button type="submit" disabled={updateSettings.isPending} className="h-11 rounded-xl bg-[hsl(var(--primary))] px-5 font-bold text-[hsl(var(--primary-foreground))] shadow-[0_10px_20px_-12px_hsl(var(--primary))] hover:bg-[hsl(var(--primary)/.9)]" data-testid="button-save-settings">
                 {updateSettings.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-                {updateSettings.isPending ? 'সংরক্ষণ হচ্ছে' : 'Setup সংরক্ষণ করুন'}
+                {updateSettings.isPending ? 'Saving…' : 'Save setup'}
               </Button>
             </div>
           </form>
@@ -282,9 +282,9 @@ function ReadinessCard({ status, check }: { status: BotStatus | undefined; check
           </div>
           <div>
             <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-[.18em] text-[hsl(var(--sidebar-primary))]">System readiness</p>
-            <h2 className="text-xl font-extrabold tracking-[-.035em] sm:text-2xl">{allAccess ? 'Gate is ready to run' : 'আরও এক ধাপ বাকি'}</h2>
+            <h2 className="text-xl font-extrabold tracking-[-.035em] sm:text-2xl">{allAccess ? 'Gate is ready to run' : 'One more step'}</h2>
             <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-[hsl(var(--sidebar-foreground)/.68)]">
-              {localCheck?.message ?? (configured ? 'Setup saved. এবার bot-এর channel access যাচাই করুন।' : 'প্রথমে channel setup save করুন, তারপর access check করুন।')}
+              {localCheck?.message ?? (configured ? 'Setup saved. Check the bot channel access.' : 'Save the channel setup first, then run an access check.')}
             </p>
           </div>
         </div>
@@ -301,7 +301,7 @@ function ReadinessCard({ status, check }: { status: BotStatus | undefined; check
           </Button>
         </div>
       </div>
-      {checkChannel.isError && <p className="relative mt-4 flex items-center gap-2 text-xs text-[hsl(var(--accent))]" data-testid="status-check-error"><CircleAlert className="h-3.5 w-3.5" /> Check করা যায়নি। Bot connection দেখুন।</p>}
+      {checkChannel.isError && <p className="relative mt-4 flex items-center gap-2 text-xs text-[hsl(var(--accent))]" data-testid="status-check-error"><CircleAlert className="h-3.5 w-3.5" /> Access check failed. Check the bot connection.</p>}
       {localCheck && !localCheck.success && (
         <div className="relative mt-5 grid gap-2 border-t border-[hsl(var(--sidebar-foreground)/.12)] pt-4 text-xs sm:grid-cols-2">
           <AccessLine label="Gate channel access" ok={localCheck.gateAccess} />
@@ -315,8 +315,8 @@ function ReadinessCard({ status, check }: { status: BotStatus | undefined; check
 function AccessLine({ label, ok }: { label: string; ok: boolean }) {
   return (
     <div className="flex items-center gap-2 text-[hsl(var(--sidebar-foreground)/.72)]">
-      {ok ? <CheckCircle2 className="h-3.5 w-3.5 text-[hsl(var(--sidebar-primary))]" /> : <CircleAlert className="h-3.5 w-3.5 text-[hsl(var(--accent))]" />}
-      {label}: <span className={ok ? 'text-[hsl(var(--sidebar-primary))]' : 'text-[hsl(var(--accent))]'}>{ok ? 'OK' : 'প্রয়োজন'}</span>
+       {ok ? <CheckCircle2 className="h-3.5 w-3.5 text-[hsl(var(--sidebar-primary))]" /> : <CircleAlert className="h-3.5 w-3.5 text-[hsl(var(--accent))]" />}
+      {label}: <span className={ok ? 'text-[hsl(var(--sidebar-primary))]' : 'text-[hsl(var(--accent))]'}>{ok ? 'OK' : 'Required'}</span>
     </div>
   );
 }
@@ -355,9 +355,9 @@ function CreateLinkCard({ onCreated }: { onCreated: (notice: Notice) => void }) 
         queryClient.invalidateQueries({ queryKey: getGetBotStatusQueryKey() });
         form.reset({ title: '', sourceMessageId: 0 });
         setOpen(false);
-        onCreated({ kind: 'success', text: 'নতুন gated link তৈরি হয়েছে' });
+         onCreated({ kind: 'success', text: 'New gated link created.' });
       },
-      onError: () => onCreated({ kind: 'error', text: 'Link তৈরি করা যায়নি। Message ID ঠিক আছে কি না দেখুন।' }),
+       onError: () => onCreated({ kind: 'error', text: 'Could not create the link. Check the message ID and try again.' }),
     });
   };
 
@@ -366,21 +366,21 @@ function CreateLinkCard({ onCreated }: { onCreated: (notice: Notice) => void }) 
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="mb-2 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[hsl(var(--accent)/.2)] text-[hsl(28_72%_45%)]"><Plus className="h-3.5 w-3.5" /></span><span className="text-[0.68rem] font-extrabold uppercase tracking-[.18em] text-[hsl(28_72%_45%)]">New gate link</span></div>
-          <h2 className="text-xl font-extrabold tracking-[-.03em] text-[hsl(var(--foreground))]">একটি video gate করুন</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">Source channel post-এর Message ID দিলেই share করার মতো bot link তৈরি হবে।</p>
+          <h2 className="text-xl font-extrabold tracking-[-.03em] text-[hsl(var(--foreground))]">Create a video gate</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">Enter the source channel message ID to create a shareable bot link.</p>
         </div>
         {!open && <button type="button" onClick={() => setOpen(true)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))] shadow-[0_8px_18px_-10px_hsl(28_72%_45%)] transition-transform hover:-translate-y-0.5" data-testid="button-open-create-link"><Plus className="h-5 w-5" /></button>}
       </div>
       {open && (
         <Form {...form}>
           <form onSubmit={form.handleSubmit(submit)} className="mt-5 space-y-4 border-t border-[hsl(var(--border)/.75)] pt-5" data-testid="form-create-video">
-            <FormField control={form.control} name="title" rules={{ required: 'Video title দিন' }} render={({ field }) => <FormItem><FormLabel className="text-xs font-bold text-[hsl(var(--foreground))]">Video title</FormLabel><FormControl><Input {...field} placeholder="যেমন: শুক্রবারের আলোচনা" className="h-11 rounded-xl bg-[hsl(var(--background)/.55)]" data-testid="input-video-title" /></FormControl><FormMessage /></FormItem>} />
-            <FormField control={form.control} name="sourceMessageId" rules={{ required: 'Message ID দিন', min: { value: 1, message: 'ID 1 বা তার বেশি হবে' } }} render={({ field }) => <FormItem><FormLabel className="text-xs font-bold text-[hsl(var(--foreground))]">Source Message ID</FormLabel><FormControl><Input {...field} type="number" min="1" placeholder="উদাহরণ: 247" className="h-11 rounded-xl bg-[hsl(var(--background)/.55)] font-mono" data-testid="input-source-message-id" /></FormControl><FormDescription className="text-[0.72rem]">Telegram post খুলে URL-এর শেষের সংখ্যাটি দিন।</FormDescription><FormMessage /></FormItem>} />
-            <div className="flex gap-2 pt-1"><Button type="submit" disabled={createVideo.isPending} className="h-10 flex-1 rounded-xl bg-[hsl(var(--primary))] font-bold" data-testid="button-create-video">{createVideo.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Link2 className="mr-2 h-4 w-4" />}{createVideo.isPending ? 'তৈরি হচ্ছে' : 'Gated link তৈরি করুন'}</Button><Button type="button" variant="ghost" onClick={() => setOpen(false)} className="h-10 rounded-xl" data-testid="button-cancel-create"><X className="mr-1.5 h-4 w-4" /> বাতিল</Button></div>
+             <FormField control={form.control} name="title" rules={{ required: 'Video title is required.' }} render={({ field }) => <FormItem><FormLabel className="text-xs font-bold text-[hsl(var(--foreground))]">Video title</FormLabel><FormControl><Input {...field} placeholder="Example: Friday discussion" className="h-11 rounded-xl bg-[hsl(var(--background)/.55)]" data-testid="input-video-title" /></FormControl><FormMessage /></FormItem>} />
+             <FormField control={form.control} name="sourceMessageId" rules={{ required: 'Message ID is required.', min: { value: 1, message: 'ID must be 1 or greater.' } }} render={({ field }) => <FormItem><FormLabel className="text-xs font-bold text-[hsl(var(--foreground))]">Source Message ID</FormLabel><FormControl><Input {...field} type="number" min="1" placeholder="Example: 247" className="h-11 rounded-xl bg-[hsl(var(--background)/.55)] font-mono" data-testid="input-source-message-id" /></FormControl><FormDescription className="text-[0.72rem]">Open the Telegram post and enter the number at the end of its URL.</FormDescription><FormMessage /></FormItem>} />
+             <div className="flex gap-2 pt-1"><Button type="submit" disabled={createVideo.isPending} className="h-10 flex-1 rounded-xl bg-[hsl(var(--primary))] font-bold" data-testid="button-create-video">{createVideo.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Link2 className="mr-2 h-4 w-4" />}{createVideo.isPending ? 'Creating…' : 'Create gated link'}</Button><Button type="button" variant="ghost" onClick={() => setOpen(false)} className="h-10 rounded-xl" data-testid="button-cancel-create"><X className="mr-1.5 h-4 w-4" /> Cancel</Button></div>
           </form>
         </Form>
       )}
-      {!open && <div className="mt-5 flex items-center gap-2 rounded-xl bg-[hsl(var(--background)/.7)] px-3.5 py-3 text-xs text-[hsl(var(--muted-foreground))]"><MessageCircle className="h-4 w-4 text-[hsl(var(--primary))]" /> Video post-এর title ও message ID ready রাখুন</div>}
+      {!open && <div className="mt-5 flex items-center gap-2 rounded-xl bg-[hsl(var(--background)/.7)] px-3.5 py-3 text-xs text-[hsl(var(--muted-foreground))]"><MessageCircle className="h-4 w-4 text-[hsl(var(--primary))]" /> Keep the video title and message ID ready.</div>}
     </section>
   );
 }
@@ -394,22 +394,22 @@ function VideoList({ videos, loading, onNotice }: { videos: VideoLink[]; loading
     try {
       await navigator.clipboard.writeText(video.botLink);
       setCopiedId(video.id);
-      onNotice({ kind: 'success', text: 'Link clipboard-এ copy হয়েছে' });
+      onNotice({ kind: 'success', text: 'Link copied to clipboard.' });
       window.setTimeout(() => setCopiedId(null), 2200);
     } catch {
-      onNotice({ kind: 'error', text: 'Copy করা যায়নি। Link-টি manually copy করুন।' });
+      onNotice({ kind: 'error', text: 'Could not copy the link. Please copy it manually.' });
     }
   };
 
   const removeVideo = (video: VideoLink) => {
-    if (!window.confirm(`“${video.title}” link-টি delete করবেন?`)) return;
+    if (!window.confirm(`Delete the link for “${video.title}”?`)) return;
     deleteVideo.mutate({ id: video.id }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetVideosQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetBotStatusQueryKey() });
-        onNotice({ kind: 'success', text: 'Gated link delete হয়েছে' });
+        onNotice({ kind: 'success', text: 'Gated link deleted.' });
       },
-      onError: () => onNotice({ kind: 'error', text: 'Link delete করা যায়নি। আবার চেষ্টা করুন।' }),
+      onError: () => onNotice({ kind: 'error', text: 'Could not delete the link. Please try again.' }),
     });
   };
 
@@ -426,8 +426,8 @@ function VideoList({ videos, loading, onNotice }: { videos: VideoLink[]; loading
       ) : sortedVideos.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-14 text-center" data-testid="empty-video-links">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[hsl(var(--muted))] text-[hsl(var(--primary))]"><Film className="h-6 w-6" /></div>
-          <h3 className="font-bold text-[hsl(var(--foreground))]">এখনও কোনো gate link নেই</h3>
-          <p className="mt-1 max-w-sm text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">উপরের form থেকে প্রথম video-টির gated link তৈরি করুন।</p>
+          <h3 className="font-bold text-[hsl(var(--foreground))]">No gate links yet</h3>
+          <p className="mt-1 max-w-sm text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">Create your first gated video link using the form above.</p>
         </div>
       ) : (
         <div className="divide-y divide-[hsl(var(--border)/.65)]">
@@ -484,7 +484,7 @@ export default function Home({ onLogout }: { onLogout: () => void }) {
         </nav>
         <div className="mt-auto rounded-2xl border border-[hsl(var(--sidebar-border))] bg-[hsl(var(--sidebar-accent)/.5)] p-3.5">
           <div className="mb-2 flex items-center gap-2 text-[hsl(var(--sidebar-primary))]"><ShieldCheck className="h-4 w-4" /><span className="text-xs font-bold">Secure by design</span></div>
-          <p className="text-[0.68rem] leading-relaxed text-[hsl(var(--sidebar-foreground)/.52)]">আপনার channel access শুধু bot-এর প্রয়োজনেই ব্যবহার হয়।</p>
+           <p className="text-[0.68rem] leading-relaxed text-[hsl(var(--sidebar-foreground)/.52)]">Your channel access is used only by the bot.</p>
         </div>
         <div className="mt-4 flex items-center gap-2 px-3 text-[0.66rem] text-[hsl(var(--sidebar-foreground)/.43)]"><div className={cn('h-1.5 w-1.5 rounded-full', botStatusQuery.data?.polling ? 'bg-[hsl(var(--sidebar-primary))]' : 'bg-[hsl(var(--accent))]')} /> Bot {botStatusQuery.data?.polling ? 'polling active' : 'awaiting setup'}</div>
       </aside>
@@ -504,15 +504,15 @@ export default function Home({ onLogout }: { onLogout: () => void }) {
 
         <main id="overview" className="mx-auto max-w-[1340px] px-5 pb-16 pt-8 sm:px-8 lg:px-10 lg:pt-11">
           <div className="mb-8 animate-rise">
-            <p className="mb-2 font-mono text-[0.68rem] font-medium uppercase tracking-[.16em] text-[hsl(var(--primary))]">CONTROL ROOM <span className="mx-1.5 text-[hsl(var(--border))]">/</span> আজ</p>
+           <p className="mb-2 font-mono text-[0.68rem] font-medium uppercase tracking-[.16em] text-[hsl(var(--primary))]">CONTROL ROOM <span className="mx-1.5 text-[hsl(var(--border))]">/</span> TODAY</p>
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div><h1 className="max-w-3xl text-[2.25rem] font-extrabold leading-[1.04] tracking-[-.065em] text-[hsl(var(--foreground))] sm:text-[3.25rem]">Video unlock,<br /><span className="text-[hsl(var(--primary))]">without the guesswork.</span></h1><p className="mt-4 max-w-xl text-sm leading-7 text-[hsl(var(--muted-foreground))] sm:text-base">আপনার Telegram channel থেকে gated video share করার পুরো flow এক জায়গায়। শান্তভাবে setup করুন, তারপর শুধু link share করুন।</p></div>
+              <div><h1 className="max-w-3xl text-[2.25rem] font-extrabold leading-[1.04] tracking-[-.065em] text-[hsl(var(--foreground))] sm:text-[3.25rem]">Video unlock,<br /><span className="text-[hsl(var(--primary))]">without the guesswork.</span></h1><p className="mt-4 max-w-xl text-sm leading-7 text-[hsl(var(--muted-foreground))] sm:text-base">Share gated videos from your Telegram channel with a simple, reliable workflow.</p></div>
               <div className="flex items-center gap-2 self-start rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card)/.6)] px-3 py-2 text-xs text-[hsl(var(--muted-foreground))] md:self-end"><div className={cn('h-2 w-2 rounded-full', botStatusQuery.data?.polling ? 'status-pulse bg-[hsl(141_37%_50%)]' : 'bg-[hsl(var(--accent))]')} />{botStatusQuery.data?.polling ? 'System is live' : 'Setup in progress'}</div>
             </div>
           </div>
 
           {notice && <div className={cn('mb-5 flex animate-rise items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-semibold', notice.kind === 'success' ? 'border-[hsl(141_37%_50%/.25)] bg-[hsl(141_37%_50%/.09)] text-[hsl(141_37%_35%)]' : 'border-[hsl(var(--destructive)/.25)] bg-[hsl(var(--destructive)/.07)] text-[hsl(var(--destructive))]')} data-testid={`status-notice-${notice.kind}`}><span className="flex items-center gap-2">{notice.kind === 'success' ? <CheckCircle2 className="h-4 w-4" /> : <CircleAlert className="h-4 w-4" />}{notice.text}</span><button type="button" onClick={() => setNotice(null)} data-testid="button-dismiss-notice" aria-label="Dismiss notification"><X className="h-4 w-4 opacity-60" /></button></div>}
-          {hasQueryError && <div className="mb-5"><QueryError label="Dashboard-এর কিছু অংশ refresh করে আবার চেষ্টা করুন।" onRetry={() => { botStatusQuery.refetch(); settingsQuery.refetch(); videosQuery.refetch(); }} /></div>}
+          {hasQueryError && <div className="mb-5"><QueryError label="Part of the dashboard failed to load. Refresh and try again." onRetry={() => { botStatusQuery.refetch(); settingsQuery.refetch(); videosQuery.refetch(); }} /></div>}
 
           <div className="space-y-5">
             <div className="animate-rise animate-rise-delay-1"><ReadinessCard status={botStatusQuery.data} check={undefined} /></div>
@@ -523,7 +523,7 @@ export default function Home({ onLogout }: { onLogout: () => void }) {
             </div>
             <div id="video-links" className="animate-rise animate-rise-delay-3"><VideoList videos={videos} loading={videosQuery.isLoading} onNotice={setNotice} /></div>
           </div>
-          <footer className="mt-8 flex flex-col gap-2 border-t border-[hsl(var(--border)/.65)] pt-5 text-[0.68rem] text-[hsl(var(--muted-foreground))] sm:flex-row sm:items-center sm:justify-between"><span>Gateflow · আপনার channel, আপনার access rules.</span><span className="font-mono tracking-[.08em]">TELEGRAM VIDEO GATE / V1</span></footer>
+          <footer className="mt-8 flex flex-col gap-2 border-t border-[hsl(var(--border)/.65)] pt-5 text-[0.68rem] text-[hsl(var(--muted-foreground))] sm:flex-row sm:items-center sm:justify-between"><span>Gateflow · Your channel, your access rules.</span><span className="font-mono tracking-[.08em]">TELEGRAM VIDEO GATE / V1</span></footer>
         </main>
       </div>
     </div>

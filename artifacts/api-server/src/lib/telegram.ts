@@ -122,7 +122,7 @@ async function sendJoinPrompt(
   if (!settings?.gateJoinLink) {
     await telegramCall("sendMessage", {
       chat_id: chatId,
-      text: "Admin ekhono required channel setup korenni.",
+      text: "The admin has not configured the required channel yet.",
     });
     return;
   }
@@ -130,7 +130,7 @@ async function sendJoinPrompt(
   const title = videoTitle ? `“${videoTitle}” video` : "ei video";
   await telegramCall("sendMessage", {
     chat_id: chatId,
-    text: [settings.gatePromptText?.trim(), `Join korar por “Joined — Verify” button-e tap korun, tahole ${title} ekhanei chole ashbe.`]
+    text: [settings.gatePromptText?.trim(), `After joining, tap “Joined — Verify” and ${title} will be sent here.`]
       .filter(Boolean)
       .join("\n\n"),
     reply_markup: {
@@ -154,7 +154,7 @@ async function sendVideoPrompt(
   if (!video) {
     await telegramCall("sendMessage", {
       chat_id: chatId,
-      text: "Ei video link-ta ar available nei.",
+      text: "This video link is no longer available.",
     });
     return;
   }
@@ -163,7 +163,7 @@ async function sendVideoPrompt(
   if (!settings?.gateChannel) {
     await telegramCall("sendMessage", {
       chat_id: chatId,
-      text: "Bot setup ekhono complete hoyni.",
+      text: "The bot setup is not complete yet.",
     });
     return;
   }
@@ -191,7 +191,7 @@ async function handleStart(message: TelegramMessage): Promise<void> {
   }
   await telegramCall("sendMessage", {
     chat_id: chatId,
-    text: "Welcome. Channel post-er bot link diye ekhane ashle required channel join kore video unlock korte parben.",
+    text: "Welcome. Open a bot link from a channel post, join the required channel, and unlock your video.",
   });
 }
 
@@ -203,7 +203,7 @@ async function verifyMembership(
   if (!settings?.gateChannel) {
     await telegramCall("answerCallbackQuery", {
       callback_query_id: query.id,
-      text: "Bot setup ekhono complete hoyni.",
+      text: "The bot setup is not complete yet.",
       show_alert: true,
     });
     return;
@@ -219,7 +219,7 @@ async function verifyMembership(
     logger.error({ err: error }, "Telegram membership check failed");
     await telegramCall("answerCallbackQuery", {
       callback_query_id: query.id,
-      text: "Membership check kora jacche na. Bot-ke required channel-e admin korun.",
+      text: "Membership check failed. Make the bot an admin in the required channel.",
       show_alert: true,
     });
     return;
@@ -234,7 +234,7 @@ async function verifyMembership(
   if (!joined) {
     await telegramCall("answerCallbackQuery", {
       callback_query_id: query.id,
-      text: "Age channel-e join korun, tarpor abar Verify chapun.",
+      text: "Join the channel first, then tap Verify again.",
       show_alert: true,
     });
     return;
@@ -248,7 +248,7 @@ async function verifyMembership(
   if (!video) {
     await telegramCall("answerCallbackQuery", {
       callback_query_id: query.id,
-      text: "Video link-ta ar available nei.",
+      text: "This video link is no longer available.",
       show_alert: true,
     });
     return;
@@ -272,7 +272,7 @@ async function verifyMembership(
     logger.error({ err: error, videoId: video.id }, "Telegram video copy failed");
     await telegramCall("answerCallbackQuery", {
       callback_query_id: query.id,
-      text: "Video pathano jayni. Source channel-e bot-ke admin kore abar try korun.",
+      text: "The video could not be sent. Make the bot an admin in the source channel and try again.",
       show_alert: true,
     });
   }
@@ -288,7 +288,7 @@ async function handleUpdate(update: TelegramUpdate): Promise<void> {
   if (query.data === "verify_pending") {
     await telegramCall("answerCallbackQuery", {
       callback_query_id: query.id,
-      text: "Channel post-er video link diye bot-e asun, tahole kon video unlock hobe bujhte parbo.",
+      text: "Open the bot from a channel video link so it knows which video to unlock.",
       show_alert: true,
     });
     return;
